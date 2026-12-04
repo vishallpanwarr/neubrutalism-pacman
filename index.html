@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="BRUTAL CHOMP — A bold Neubrutalist Pac-Man arcade game built with HTML5 Canvas, CSS3, and vanilla JavaScript.">
+  <title>BRUTAL CHOMP // Neubrutalism Pac-Man</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>BRUTAL CHOMP</h1>
+          <span class="brand-tag">PAC-MAN // EDITION 01</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-mute" class="neo-btn neo-btn--cyan" type="button" aria-label="Toggle sound effects" aria-pressed="false">
+          <svg id="icon-sound-on" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" class="btn-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+          <span id="mute-label">SFX ON</span>
+        </button>
+
+        <button id="btn-pause" class="neo-btn neo-btn--yellow" type="button" aria-label="Pause or resume game">
+          <span id="pause-label">PAUSE</span>
+        </button>
+
+        <button id="btn-restart" class="neo-btn neo-btn--coral" type="button" aria-label="Restart game">
+          <span>RESET</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD Stat Cards -->
+    <section class="hud-grid" aria-label="Game status">
+      <div class="hud-card hud-card--yellow">
+        <span class="hud-label">SCORE</span>
+        <span id="hud-score" class="hud-value">00000</span>
+      </div>
+
+      <div class="hud-card hud-card--white">
+        <span class="hud-label">HIGH SCORE</span>
+        <span id="hud-highscore" class="hud-value">00000</span>
+      </div>
+
+      <div class="hud-card hud-card--lime">
+        <span class="hud-label">LEVEL</span>
+        <span id="hud-level" class="hud-value">01</span>
+      </div>
+
+      <div class="hud-card hud-card--coral">
+        <span class="hud-label">LIVES</span>
+        <div id="hud-lives" class="lives-track" aria-label="Remaining lives"></div>
+      </div>
+    </section>
+
+    <!-- Frightened Mode Timer Banner (visible when power pellet is active) -->
+    <div id="power-banner" class="power-banner hidden" role="status" aria-live="polite">
+      <div class="power-banner-head">
+        <span class="power-title">POWER MODE ACTIVE</span>
+        <span id="power-timer-text" class="power-time">0.0s</span>
+      </div>
+      <div class="power-bar-track">
+        <div id="power-bar-fill" class="power-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Main Game Board Container -->
+    <main class="stage-wrapper">
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="570" height="630" aria-label="Pac-Man game board"></canvas>
+
+        <!-- Start / Ready Overlay -->
+        <div id="overlay-start" class="game-overlay">
+          <div class="overlay-card overlay-card--yellow">
+            <div class="overlay-pill">ARCADE READY</div>
+            <h2>READY TO CHOMP?</h2>
+            <p class="overlay-desc">
+              Clear every pellet. Dodge the 4 ghosts. Grab power pellets to flip the hunt.
+            </p>
+            <div class="ghost-legend" aria-label="Ghost roster">
+              <span class="legend-chip legend-chip--coral">BLINKY</span>
+              <span class="legend-chip legend-chip--cyan">INKY</span>
+              <span class="legend-chip legend-chip--lime">CLYDE</span>
+              <span class="legend-chip legend-chip--orange">PINKY</span>
+            </div>
+            <button id="btn-start" class="neo-btn neo-btn--black neo-btn--lg" type="button">
+              START GAME
+            </button>
+            <p class="overlay-hint">PRESS ENTER OR SPACE</p>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="game-overlay hidden">
+          <div class="overlay-card overlay-card--cyan">
+            <div class="overlay-pill">GAME PAUSED</div>
+            <h2>HOLD ON</h2>
+            <p class="overlay-desc">Take a breather. The ghosts are waiting.</p>
+            <div class="overlay-actions">
+              <button id="btn-resume" class="neo-btn neo-btn--yellow neo-btn--lg" type="button">
+                RESUME
+              </button>
+              <button id="btn-pause-restart" class="neo-btn neo-btn--white" type="button">
+                RESTART RUN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Clear Overlay -->
+        <div id="overlay-level" class="game-overlay hidden">
+          <div class="overlay-card overlay-card--lime">
+            <div class="overlay-pill">BOARD CLEARED</div>
+            <h2 id="level-clear-title">LEVEL 01 CLEAR!</h2>
+            <p class="overlay-desc">
+              Speed increases next round. Keep your streaks sharp.
+            </p>
+            <div class="overlay-stat">
+              <span>CURRENT SCORE</span>
+              <strong id="level-clear-score">00000</strong>
+            </div>
+            <button id="btn-next-level" class="neo-btn neo-btn--black neo-btn--lg" type="button">
+              NEXT LEVEL
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overlay-gameover" class="game-overlay hidden">
+          <div class="overlay-card overlay-card--coral">
+            <div id="new-highscore-badge" class="overlay-pill overlay-pill--yellow hidden">
+              NEW HIGH SCORE!
+            </div>
+            <h2>GAME OVER</h2>
+            <div class="gameover-stats">
+              <div class="overlay-stat">
+                <span>FINAL SCORE</span>
+                <strong id="final-score">00000</strong>
+              </div>
+              <div class="overlay-stat">
+                <span>LEVEL REACHED</span>
+                <strong id="final-level">01</strong>
+              </div>
+            </div>
+            <button id="btn-play-again" class="neo-btn neo-btn--yellow neo-btn--lg" type="button">
+              PLAY AGAIN
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile / Touch On-Screen D-Pad -->
+      <section class="touch-controls" aria-label="Touch directional pad">
+        <div class="dpad" role="group" aria-label="Directional controls">
+          <button class="dpad-btn dpad-up" data-dir="UP" type="button" aria-label="Move up">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+              <path d="M12 4l-8 10h16z"/>
+            </svg>
+          </button>
+          <button class="dpad-btn dpad-left" data-dir="LEFT" type="button" aria-label="Move left">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+              <path d="M4 12l10-8v16z"/>
+            </svg>
+          </button>
+          <div class="dpad-center" aria-hidden="true"></div>
+          <button class="dpad-btn dpad-right" data-dir="RIGHT" type="button" aria-label="Move right">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+              <path d="M20 12l-10-8v16z"/>
+            </svg>
+          </button>
+          <button class="dpad-btn dpad-down" data-dir="DOWN" type="button" aria-label="Move down">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+              <path d="M12 20l8-10H4z"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Controls Footer -->
+    <footer class="controls-bar">
+      <span><kbd>ARROWS</kbd> / <kbd>WASD</kbd> MOVE</span>
+      <span><kbd>P</kbd> / <kbd>SPACE</kbd> PAUSE</span>
+      <span><kbd>M</kbd> MUTE</span>
+      <span><kbd>R</kbd> RESET</span>
+    </footer>
+  </div>
+
+  <script defer src="js/maze.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
